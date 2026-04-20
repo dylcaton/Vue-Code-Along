@@ -5,6 +5,22 @@
     </div>
 </template>
 
-<script setup></script>
+<script setup>
+import { isAuthenticated, logout } from '@/apis/auth'
+import { useRouter } from 'vue-router'
+import { useNavStore } from '@/stores/navStore'
+
+const router = useRouter()
+const { updateNavRoutes } = useNavStore()
+
+const handleLogout = () => {
+    //remove dynamically added routes if any
+    if (router.hasRoute('vipExclusive')) {
+        router.removeRoute('vipExclusive')
+        updateNavRoutes() //update navigation store to reflect removed routes
+    }
+    logout()
+}
+</script>
 
 <style lang="scss" scoped></style>
