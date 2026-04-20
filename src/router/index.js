@@ -14,6 +14,17 @@ import { isAuthenticated } from '@/apis/auth'
 //create router instance
 const router = createRouter({
   history: createWebHistory(),
+  scrollBehavior(to, from, savedPosition) {
+  const scrollBehaviorOptions = {
+    top: 0,
+    behavior: 'smooth',
+  }
+  if (to.meta.scrollToElement) {
+    scrollBehaviorOptions.el = to.meta.scrollToElement
+  }
+  return savedPosition ?? scrollBehaviorOptions
+},
+  
   routes: [
     {
       path: '/',
@@ -50,7 +61,10 @@ const router = createRouter({
                 default: BlogPost,
                 sidebar: Ads,
               },
-              meta: { requiresAuth: true },
+              meta: {
+                requiresAuth: true,
+                scrollToElement: '.blog-posts-layout',
+              },
             },
           ],
         },
