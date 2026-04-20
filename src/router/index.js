@@ -7,32 +7,81 @@ import BlogPost from '@/views/BlogPost.vue'
 import BlogPostsGreeting from '@/views/BlogPostsGreeting.vue'
 import NotFound from '@/views/NotFound.vue'
 import Ads from '@/views/Ads.vue'
+import Login from '@/views/Login.vue'
+import MainLayout from '@/views/MainLayout.vue'
+import { isAuthenticated } from '@/apis/auth'
 
 //create router instance
 const router = createRouter({
   history: createWebHistory(),
   routes: [
-    { path: '/', name: 'home', component: Home },
     {
-      path: '/blogPosts',
-      name: 'blogPosts',
-      component: BlogPosts,
-      redirect: { name: 'blogPostsGreeting' },
+      path: '/',
+      name: 'mainLayout',
+      component: MainLayout,
+      redirect: { name: 'home' },
       children: [
-        { path: '', name: 'blogPostsGreeting', component: BlogPostsGreeting },
-        { path: '/blogPosts/:id(\\d+)', name: 'blogPost', components: {
-          default: BlogPost,
-          sidebar: Ads,
-        } },
+        {
+          path: '/home',
+          name: 'home',
+          component: Home,
+          meta: { requiresAuth: false },
+        },
+        {
+          path: '/blogPosts',
+          name: 'blogPosts',
+          component: BlogPosts,
+          redirect: { name: 'blogPostsGreeting' },
+          children: [
+            {
+              path: '',
+              name: 'blogPostsGreeting',
+              component: BlogPostsGreeting,
+              meta: { requiresAuth: false },
+            },
+            {
+              path: '/blogPosts/:id(\\d+)',
+              name: 'blogPost',
+              components: {
+                default: BlogPost,
+                sidebar: Ads,
+              },
+              meta: { requiresAuth: true },
+            },
+          ],
+        },
+        {
+          path: '/about',
+          name: 'about',
+          component: About,
+          meta: { requiresAuth: false },
+        },
       ],
     },
-    { path: '/about', name: 'about', component: About },
     {
-      path: '/:pathMatch(.*)*', // Match any path that hasn't been matched by a previous route
+      path: '/login',
+      name: 'login',
+      component: Login,
+      meta: { requiresAuth: false },
+    },
+    {
+      path: '/:pathMatch(.*)*', //match any path that hasn't been matched by a previous route
       name: 'notFound',
       component: NotFound,
+      meta: { requiresAuth: false },
     },
   ],
+})
+
+router.beforeEach((to, from) => {
+  console.log(from.name, '->', to.name)
+  if (to.meta.requiresAuth && !isAuthenticated.value) {
+    return { name: 'login', query: { redirect: to.fullPath } }
+  }
+})
+
+router.afterEach((to, from) => {
+  console.log(`Successfully navigated to: ${to.fullPath}`)
 })
 
 //export the router instance
